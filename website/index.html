@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111214">
+    <title>JIBU Data Center — File Search</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+
+    <main class="search-page">
+      <section class="search-content" aria-label="File search">
+        <p class="greeting" id="greeting">Hello there.</p>
+
+        <form class="search-form" role="search">
+          <label class="visually-hidden" for="file-search">Search files</label>
+          <input
+            id="file-search"
+            name="q"
+            type="search"
+            placeholder="Search files and folders"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          >
+          <button class="search-button" type="submit" aria-label="Search files">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h13M13 6l6 6-6 6"></path>
+            </svg>
+          </button>
+        </form>
+        <p class="search-message" id="search-message" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+  </body>
+</html>

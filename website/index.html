@@ -46,5 +46,22 @@
         </section>
       </section>
     </main>
+
+    <dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-title">
+      <div class="preview-window">
+        <header class="preview-header">
+          <div class="preview-heading">
+            <p class="preview-eyebrow">FILE PREVIEW</p>
+            <h2 id="preview-title"></h2>
+          </div>
+          <button class="preview-close" id="preview-close" type="button" aria-label="Close preview">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18"></path>
+            </svg>
+          </button>
+        </header>
+        <div class="preview-surface" id="preview-surface"></div>
+      </div>
+    </dialog>
   </body>
 </html>

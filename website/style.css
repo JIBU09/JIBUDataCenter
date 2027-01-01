@@ -23,18 +23,20 @@ body {
 }
 
 .search-page {
-  display: grid;
+  display: flex;
   min-height: 100vh;
-  place-items: center;
+  justify-content: center;
+  align-items: flex-start;
   padding: 48px 24px;
-  transition: padding 220ms ease;
+  transition: padding 450ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .search-content {
   width: min(100%, 840px);
-  margin: -20px auto 0;
+  margin: 0 auto;
+  transform: translateY(max(0px, calc(50vh - 175px)));
   text-align: center;
-  transition: margin 220ms ease;
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .brand {
@@ -187,9 +189,14 @@ body {
   flex: 1;
   align-items: flex-start;
   gap: 15px;
+  padding: 0;
+  border: 0;
   border-radius: 8px;
+  background: transparent;
   color: inherit;
-  text-decoration: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .result-open:focus-visible {
@@ -269,6 +276,41 @@ body {
   color: #bce2c9;
 }
 
+.download-link {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #414550;
+  border-radius: 10px;
+  background: #24272e;
+  color: #c8cbd2;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.download-link:hover,
+.download-link:focus-visible {
+  border-color: #727988;
+  background: #2b2e37;
+  color: #fff;
+}
+
+.download-link:focus-visible {
+  outline: 2px solid #aeb8ca;
+  outline-offset: 2px;
+}
+
+.download-link svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
 .empty-state {
   margin: 0;
   padding: 28px 20px;
@@ -285,12 +327,11 @@ body {
 }
 
 .has-results.search-page {
-  display: block;
   padding-top: clamp(28px, 7vh, 68px);
 }
 
 .has-results .search-content {
-  margin-top: 0;
+  transform: translateY(0);
 }
 
 .has-results .greeting {
@@ -319,9 +360,130 @@ body {
   clip-path: inset(50%);
 }
 
+.preview-dialog {
+  width: min(1000px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(90vh, 900px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #3b3e46;
+  border-radius: 18px;
+  background: #15171b;
+  color: #f3f4f6;
+  box-shadow: 0 28px 100px rgba(0, 0, 0, 0.55);
+}
+
+.preview-dialog::backdrop {
+  background: rgba(5, 6, 8, 0.78);
+  backdrop-filter: blur(7px);
+}
+
+.preview-window {
+  display: flex;
+  max-height: min(90vh, 900px);
+  flex-direction: column;
+}
+
+.preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 22px;
+  border-bottom: 1px solid #30333a;
+}
+
+.preview-heading {
+  min-width: 0;
+}
+
+.preview-eyebrow {
+  margin: 0 0 5px;
+  color: #8d929c;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+}
+
+.preview-header h2 {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: #e7e9ed;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.preview-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #3b3e46;
+  border-radius: 10px;
+  background: #22242a;
+  color: #c8cbd2;
+  cursor: pointer;
+}
+
+.preview-close:hover,
+.preview-close:focus-visible {
+  background: #30333a;
+  color: #fff;
+}
+
+.preview-close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+.preview-surface {
+  display: grid;
+  min-height: 220px;
+  max-height: calc(90vh - 74px);
+  flex: 1;
+  place-items: center;
+  overflow: auto;
+  background: #08090b;
+}
+
+.preview-media {
+  display: block;
+  width: 100%;
+  max-height: calc(90vh - 74px);
+  border: 0;
+}
+
+video.preview-media,
+img.preview-media {
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+audio.preview-media {
+  width: min(600px, calc(100% - 36px));
+}
+
+iframe.preview-media {
+  height: min(72vh, 760px);
+}
+
 @media (max-width: 600px) {
   .search-page {
     padding: 32px 16px;
+  }
+
+  .search-content {
+    transform: translateY(max(0px, calc(50vh - 175px)));
+  }
+
+  .has-results .search-content {
+    transform: translateY(0);
   }
 
   .search-form {
@@ -352,8 +514,21 @@ body {
     font-size: 11px;
   }
 
+  .download-link {
+    width: 34px;
+    height: 34px;
+  }
+
   .results-header {
     align-items: flex-start;
+  }
+
+  .preview-header {
+    padding: 14px 16px;
+  }
+
+  .preview-surface {
+    min-height: 160px;
   }
 }
 

@@ -7,6 +7,10 @@ const resultsPanel = document.querySelector("#results-panel");
 const resultsTitle = document.querySelector("#results-title");
 const resultsMeta = document.querySelector("#results-meta");
 const resultsList = document.querySelector("#results-list");
+const previewDialog = document.querySelector("#preview-dialog");
+const previewTitle = document.querySelector("#preview-title");
+const previewSurface = document.querySelector("#preview-surface");
+const previewClose = document.querySelector("#preview-close");
 
 const hour = new Date().getHours();
 const greetings = hour < 12
@@ -61,11 +65,11 @@ function showResults(data, query) {
     card.className = "result-card";
 
     const localUrl = getLocalFileUrl(result);
-    const openLink = document.createElement("a");
-    openLink.className = "result-open";
-    openLink.href = localUrl;
-    openLink.target = "_blank";
-    openLink.rel = "noopener noreferrer";
+    const openButton = document.createElement("button");
+    openButton.className = "result-open";
+    openButton.type = "button";
+    openButton.setAttribute("aria-label", `Preview ${result.filename || "file"}`);
+    openButton.addEventListener("click", () => openPreview(result, localUrl));
 
     const fileMark = document.createElement("span");
     fileMark.className = "file-mark";
@@ -84,7 +88,7 @@ function showResults(data, query) {
     message.textContent = result.message || "No message text";
 
     details.append(filename, message);
-    openLink.append(fileMark, details);
+    openButton.append(fileMark, details);
 
     const copyButton = document.createElement("button");
     copyButton.className = "copy-link";
@@ -93,7 +97,15 @@ function showResults(data, query) {
     copyButton.setAttribute("aria-label", `Copy local link for ${result.filename || "this file"}`);
     copyButton.addEventListener("click", () => copyLocalLink(copyButton, localUrl));
 
-    card.append(openLink, copyButton);
+    const downloadLink = document.createElement("a");
+    downloadLink.className = "download-link";
+    downloadLink.href = localUrl;
+    downloadLink.target = "_blank";
+    downloadLink.rel = "noopener noreferrer";
+    downloadLink.setAttribute("aria-label", `Download ${result.filename || "file"}`);
+    downloadLink.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"></path></svg>';
+
+    card.append(openButton, copyButton, downloadLink);
     resultsList.append(card);
   }
 }
@@ -106,6 +118,41 @@ function getLocalFileUrl(result) {
   const url = new URL(`/file/${encodeURIComponent(result.permanentId)}`, window.location.origin);
   url.port = "3000";
   return url.href;
+}
+
+function openPreview(result, localUrl) {
+  const filename = result.filename || "File preview";
+  const extension = filename.split(".").pop().toLowerCase();
+  let preview;
+
+  previewTitle.textContent = filename;
+  previewSurface.replaceChildren();
+
+  if (["mp4", "m4v", "mov", "webm", "ogv"].includes(extension)) {
+    preview = document.createElement("video");
+    preview.controls = true;
+    preview.playsInline = true;
+    preview.preload = "metadata";
+    preview.src = localUrl;
+  } else if (["mp3", "m4a", "wav", "ogg", "flac"].includes(extension)) {
+    preview = document.createElement("audio");
+    preview.controls = true;
+    preview.preload = "metadata";
+    preview.src = localUrl;
+  } else if (["png", "jpg", "jpeg", "gif", "webp", "avif"].includes(extension)) {
+    preview = document.createElement("img");
+    preview.alt = filename;
+    preview.src = localUrl;
+  } else {
+    preview = document.createElement("iframe");
+    preview.title = filename;
+    preview.src = localUrl;
+    preview.allowFullscreen = true;
+  }
+
+  preview.className = "preview-media";
+  previewSurface.append(preview);
+  previewDialog.showModal();
 }
 
 async function copyLocalLink(button, url) {
@@ -141,6 +188,14 @@ async function copyLocalLink(button, url) {
     button.classList.remove("is-copied");
   }, 1800);
 }
+
+previewClose.addEventListener("click", () => previewDialog.close());
+previewDialog.addEventListener("close", () => previewSurface.replaceChildren());
+previewDialog.addEventListener("click", (event) => {
+  if (event.target === previewDialog) {
+    previewDialog.close();
+  }
+});
 
 function showError(message) {
   resultsPanel.hidden = false;

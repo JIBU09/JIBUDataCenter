@@ -61,6 +61,14 @@ test("search returns one result per attachment with permanent links", async () =
   });
 });
 
+test("the web search page is served by the API host", async () => {
+  const response = await fetch(`${baseUrl}/`);
+  const page = await response.text();
+
+  assert.equal(response.status, 200);
+  assert.match(page, /id="file-search"/);
+});
+
 test("search requires a non-empty q parameter", async () => {
   const response = await fetch(`${baseUrl}/api/search?q=%20`);
   const body = await response.json();

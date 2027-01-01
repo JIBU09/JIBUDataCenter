@@ -51,6 +51,8 @@ function createApp({
     }
   });
 
+  app.use(express.static(path.join(__dirname, "website")));
+
   app.use((error, req, res, next) => {
     console.error("Permanent attachment search failed:", error);
     if (res.headersSent) {

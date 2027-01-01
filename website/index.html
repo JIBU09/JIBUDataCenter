@@ -9,29 +9,41 @@
     <script src="script.js" defer></script>
   </head>
   <body>
-
     <main class="search-page">
       <section class="search-content" aria-label="File search">
+        <p class="brand">JIBU DATA CENTER</p>
         <p class="greeting" id="greeting">Hello there.</p>
 
         <form class="search-form" role="search">
-          <label class="visually-hidden" for="file-search">Search files</label>
+          <label class="visually-hidden" for="file-search">Search files and messages</label>
           <input
             id="file-search"
             name="q"
             type="search"
-            placeholder="Search files and folders"
+            placeholder="Search files and messages"
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
           >
-          <button class="search-button" type="submit" aria-label="Search files">
+          <button class="search-button" type="submit" aria-label="Show all results">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12h13M13 6l6 6-6 6"></path>
+              <circle cx="10.8" cy="10.8" r="6.3"></circle>
+              <path d="m15.5 15.5 4.2 4.2"></path>
             </svg>
           </button>
         </form>
-        <p class="search-message" id="search-message" role="status" aria-live="polite"></p>
+
+        <p class="search-message" id="search-message" role="status" aria-live="polite">
+          Search by filename or message text.
+        </p>
+
+        <section class="results-panel" id="results-panel" aria-live="polite" hidden>
+          <div class="results-header">
+            <h1 id="results-title">Quick matches</h1>
+            <p id="results-meta"></p>
+          </div>
+          <div class="results-list" id="results-list"></div>
+        </section>
       </section>
     </main>
   </body>

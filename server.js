@@ -76,7 +76,7 @@ function createAttachmentStore() {
 
 if (require.main === module) {
   const app = createApp({ store: createAttachmentStore() });
-  const port = Number(process.env.PORT || 3000);
+  const port = Number(process.env.PORT || 3001);
   app.listen(port, () => {
     console.log(`JIBU Data Center API listening on port ${port}`);
   });

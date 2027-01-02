@@ -99,9 +99,13 @@ function showResults(data, query) {
 
     const downloadLink = document.createElement("a");
     downloadLink.className = "download-link";
-    downloadLink.href = localUrl;
-    downloadLink.target = "_blank";
-    downloadLink.rel = "noopener noreferrer";
+    const downloadUrl = new URL(
+      `/api/download/${encodeURIComponent(result.permanentId)}`,
+      window.location.origin,
+    );
+    downloadUrl.searchParams.set("filename", result.filename || "download");
+    downloadLink.href = downloadUrl.href;
+    downloadLink.download = result.filename || "download";
     downloadLink.setAttribute("aria-label", `Download ${result.filename || "file"}`);
     downloadLink.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"></path></svg>';
 

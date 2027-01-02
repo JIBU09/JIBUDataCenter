@@ -77,6 +77,40 @@ test("search requires a non-empty q parameter", async () => {
   assert.equal(body.error, "Please provide a search term in the q parameter.");
 });
 
+test("downloads proxy the file as an attachment", async () => {
+  const fileServer = require("node:http").createServer((req, res) => {
+    assert.equal(req.url, "/file/abc%2F123");
+    res.writeHead(200, { "Content-Type": "image/png" });
+    res.end("image-data");
+  }).listen(0);
+  await new Promise((resolve) => fileServer.once("listening", resolve));
+
+  const downloadApp = createApp({
+    store: { search: () => [] },
+    localBaseUrl: `http://127.0.0.1:${fileServer.address().port}`,
+  }).listen(0);
+  await new Promise((resolve) => downloadApp.once("listening", resolve));
+
+  try {
+    const response = await fetch(
+      `http://127.0.0.1:${downloadApp.address().port}/api/download/abc%2F123?filename=cover.png`,
+    );
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("content-type"), "image/png");
+    assert.match(response.headers.get("content-disposition"), /attachment; filename="cover\.png"/);
+    assert.equal(await response.text(), "image-data");
+  } finally {
+    await Promise.all([
+      new Promise((resolve, reject) => {
+        downloadApp.close((error) => (error ? reject(error) : resolve()));
+      }),
+      new Promise((resolve, reject) => {
+        fileServer.close((error) => (error ? reject(error) : resolve()));
+      }),
+    ]);
+  }
+});
+
 test("unconfigured base URLs are omitted from result links", async () => {
   const app = createApp({
     store: { search: () => [{ id: "abc", filename: "clip.mp4", message_content: "note" }] },

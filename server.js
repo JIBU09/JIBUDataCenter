@@ -3,6 +3,8 @@
 require("dotenv").config();
 
 const path = require("node:path");
+const { Readable } = require("node:stream");
+const { pipeline } = require("node:stream/promises");
 const express = require("express");
 
 function createApp({
@@ -15,6 +17,40 @@ function createApp({
   }
 
   const app = express();
+
+  app.get("/api/download/:id", async (req, res, next) => {
+    const fileBaseUrl = localBaseUrl || publicBaseUrl;
+    if (!fileBaseUrl) {
+      return res.status(503).json({ error: "File downloads are not configured." });
+    }
+
+    const filename = typeof req.query.filename === "string"
+      ? req.query.filename
+      : "download";
+    const safeFilename = filename
+      .replace(/[\\/]/g, "_")
+      .replace(/[\u0000-\u001f\u007f]/g, "")
+      .trim() || "download";
+    const fileUrl = `${fileBaseUrl.replace(/\/+$/, "")}/file/${encodeURIComponent(req.params.id)}`;
+
+    try {
+      const response = await fetch(fileUrl);
+      if (!response.ok || !response.body) {
+        return res.status(response.ok ? 502 : response.status)
+          .json({ error: "The file could not be downloaded." });
+      }
+
+      res.set("Content-Type", response.headers.get("content-type") || "application/octet-stream");
+      const contentLength = response.headers.get("content-length");
+      if (contentLength) {
+        res.set("Content-Length", contentLength);
+      }
+      res.attachment(safeFilename);
+      await pipeline(Readable.fromWeb(response.body), res);
+    } catch (error) {
+      return next(error);
+    }
+  });
 
   app.get("/api/search", (req, res, next) => {
     const query = req.query.q;
